@@ -1,0 +1,7 @@
+{
+  "idf.currentSetup": "esp-idf-1bc5bdcf60424b4f83c2b97e44ba92de",
+  "idf.openOcdConfigs": [
+    "board/esp32s3-builtin.cfg"
+  ],
+  "idf.flashType": "UART"
+}

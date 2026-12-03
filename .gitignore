@@ -1,0 +1,19 @@
+# macOS folder metadata
+.DS_Store
+
+# Yocto build output (about 14 GB) and flash images (about 1.4 GB)
+pi-yocto/build/
+pi-yocto/images/
+
+# ESP-IDF build output. sdkconfig holds the WiFi password.
+esp32-sensor-node/build/
+esp32-sensor-node/sdkconfig
+esp32-sensor-node/sdkconfig.old
+esp32-sensor-node/managed_components/
+
+# Phase 4 keys and certificates
+*.key
+*.pem
+*.crt
+*.csr
+*.srl

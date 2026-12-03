@@ -1,0 +1,33 @@
+// Device tree overlay binding Pi2's onboard BMP280/BME280 (wired SDA->pin3
+// GPIO2, SCL->pin5 GPIO3, confirmed at i2c address 0x76 via i2cdetect in
+// Phase 0) to meta-home-iot's pi-sensor-module kernel driver.
+//
+// Deliberately uses a custom compatible string ("home-iot,pi-sensor")
+// rather than the upstream "bosch,bme280"/"bosch,bmp280" IIO bindings --
+// this project's own out-of-tree char-device driver should claim the
+// device, not whatever in-tree IIO driver a future kernel config change
+// might enable. Named "pi-sensor-overlay.dts" (not "pi-sensor.dts") to
+// match the kernel build's own %.dtbo: %-overlay.dts rule, which is what
+// actually produces the installed "pi-sensor.dtbo".
+
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2835";
+
+	fragment@0 {
+		target = <&i2c1>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			pi_sensor: pi-sensor@76 {
+				compatible = "home-iot,pi-sensor";
+				reg = <0x76>;
+				status = "okay";
+			};
+		};
+	};
+};

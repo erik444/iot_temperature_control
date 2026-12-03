@@ -1,0 +1,4 @@
+CONFIG_BLINK_LED_STRIP=y
+# Confirmed empirically: this board's onboard WS2812 LED is on GPIO48
+# (v1.0 pinout, despite the board being sold/assumed as v1.1 which uses GPIO38)
+CONFIG_BLINK_GPIO=48
