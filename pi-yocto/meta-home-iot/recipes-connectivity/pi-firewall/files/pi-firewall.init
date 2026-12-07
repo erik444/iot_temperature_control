@@ -1,0 +1,49 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          pi-firewall
+# Required-Start:    mountall
+# Required-Stop:
+# Default-Start:     S
+# Default-Stop:
+# Short-Description: Load the nftables packet filter rules
+### END INIT INFO
+
+# The script starts in rcS at S40. All network daemons start later in rc5.
+# The script checks the rules before it loads them.
+# If the check fails, the script loads no rules. Pi2 then stays reachable
+# over SSH, and the error goes to the console and to syslog.
+
+NFT=/usr/sbin/nft
+RULES=/etc/nftables.conf
+
+test -x "$NFT" || exit 0
+
+case "$1" in
+  start)
+    echo -n "Starting pi-firewall: "
+    if ! "$NFT" -c -f "$RULES"; then
+        echo "error: rule check failed, no rules loaded"
+        logger -t pi-firewall "error: rule check of $RULES failed, no rules loaded"
+        exit 1
+    fi
+    "$NFT" -f "$RULES"
+    echo "done"
+    ;;
+  stop)
+    echo -n "Stopping pi-firewall: "
+    "$NFT" flush ruleset
+    echo "done"
+    ;;
+  restart|reload)
+    $0 start
+    ;;
+  status)
+    "$NFT" list ruleset
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart|status}"
+    exit 1
+    ;;
+esac
+
+exit 0

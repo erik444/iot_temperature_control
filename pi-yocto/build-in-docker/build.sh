@@ -311,6 +311,14 @@ if ! grep -q ' chrony ' conf/local.conf 2>/dev/null; then
     echo 'IMAGE_INSTALL:append = " chrony chronyc "' >> conf/local.conf
 fi
 
+# Step 4m: install the nftables packet filter (2026-12-07).
+# The recipe is meta-home-iot/recipes-connectivity/pi-firewall/.
+# Its init script loads /etc/nftables.conf in rcS (S40), before the daemons.
+# The recipe also pulls in the nft tool and the netfilter kernel modules.
+if ! grep -q 'pi-firewall' conf/local.conf 2>/dev/null; then
+    echo 'IMAGE_INSTALL:append = " pi-firewall"' >> conf/local.conf
+fi
+
 # Step 5: build. This is a multi-hour, multi-GB first build (fetches +
 # compiles the entire base Linux userspace from source) -- run it in the
 # background, not inline in a foreground session.
