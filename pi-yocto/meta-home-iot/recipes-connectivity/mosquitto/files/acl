@@ -1,0 +1,11 @@
+# Access control for the TLS listener (port 8883).
+# The user name is the CN of the client certificate.
+# A user without a line here can do nothing.
+
+# The ESP32 node publishes only to its own topics.
+user esp32-sensor-node
+topic write esp32-sensor-node/#
+
+# The Mac test client reads all topics.
+user test-client
+topic read #

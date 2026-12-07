@@ -1,40 +1,50 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
-SRC_URI += "file://mosquitto.conf"
+# mosquitto.conf and acl are in git.
+# ca.crt and server.crt are public, and are in git.
+# server.key is private. .gitignore excludes it. pki/make-certs.sh makes it
+# and copies it here. Run that script before the first build.
+SRC_URI += "file://mosquitto.conf \
+            file://acl \
+            file://ca.crt \
+            file://server.crt \
+            file://server.key \
+           "
 
-# Phase 3: replace mosquitto's own built-in default config (which only
-# binds localhost with no listener suitable for the ESP32 to reach) with
-# this project's plaintext pipeline-validation config. See
-# files/mosquitto.conf for why this is deliberately insecure for now
-# (Phase 4 adds mutual TLS).
+# Replace the upstream default configuration with our configuration.
+# See files/mosquitto.conf for the two listeners (Phase 4: mutual TLS).
 #
-# Also create the persistence directory. First attempt assumed mosquitto
-# runs as root (reasoned from files/mosquitto.init execing via
-# start-stop-daemon with no --chuid flag) and left the directory
-# root:root -- wrong, confirmed on real hardware: mosquitto drops its own
-# privileges internally and actually runs as uid 999 (the "mosquitto"
-# system user this same recipe creates via `inherit useradd`), so a
-# root:root 0755 directory is not writable by it. Not caught at build
-# time since mosquitto starts and opens its listen socket successfully
-# either way -- the broker only touches this directory for persistence
-# writes, not at startup.
-#
-# Fixed via pkg_postinst rather than chowning at do_install time: at
-# do_install, this recipe's own useradd hasn't run yet (useradd happens
-# via a pkg_preinst scriptlet executed during image rootfs construction,
-# not during this recipe's isolated build), so the "mosquitto" user/group
-# wouldn't exist yet for `install -o/-g` to resolve. pkg_preinst (useradd,
-# from the inherited class) is guaranteed to run before this same
-# package's own pkg_postinst, so the user reliably exists by the time
-# this runs.
+# The persistence directory, the acl file and the private key must belong
+# to the "mosquitto" user or group. mosquitto 2.x warns about an acl file
+# that other users can read, or that another user owns, and says that
+# later versions refuse to load it. Thus acl gets mode 0640, owner mosquitto. mosquitto drops its root privileges and runs
+# as that user (uid 999 on the device). The user does not exist yet at
+# do_install time: the useradd class adds it in pkg_preinst, during image
+# construction. pkg_preinst always runs before pkg_postinst of the same
+# package, so pkg_postinst sets the owners.
 do_install:append() {
     install -m 0644 ${UNPACKDIR}/mosquitto.conf ${D}${sysconfdir}/mosquitto/mosquitto.conf
+    install -m 0640 ${UNPACKDIR}/acl ${D}${sysconfdir}/mosquitto/acl
+
+    install -d -m 0755 ${D}${sysconfdir}/mosquitto/certs
+    install -m 0644 ${UNPACKDIR}/ca.crt ${D}${sysconfdir}/mosquitto/certs/ca.crt
+    install -m 0644 ${UNPACKDIR}/server.crt ${D}${sysconfdir}/mosquitto/certs/server.crt
+    install -m 0640 ${UNPACKDIR}/server.key ${D}${sysconfdir}/mosquitto/certs/server.key
 
     install -d -m 0755 ${D}${localstatedir}/lib/mosquitto
 }
 
 FILES:${PN} += "${localstatedir}/lib/mosquitto"
 
+# Keep local changes to these files when the package is upgraded.
+CONFFILES:${PN} += "${sysconfdir}/mosquitto/acl \
+                    ${sysconfdir}/mosquitto/certs/ca.crt \
+                    ${sysconfdir}/mosquitto/certs/server.crt \
+                    ${sysconfdir}/mosquitto/certs/server.key \
+                   "
+
 pkg_postinst:${PN}() {
     chown mosquitto:mosquitto $D${localstatedir}/lib/mosquitto
+    chown mosquitto:mosquitto $D${sysconfdir}/mosquitto/acl
+    chgrp mosquitto $D${sysconfdir}/mosquitto/certs/server.key
 }

@@ -68,12 +68,12 @@ menu "WiFi/MQTT Configuration"
 
     config MQTT_BROKER_URL
         string "MQTT broker URL"
-        default "mqtt://10.0.0.112"
+        default "mqtts://10.0.0.65:8883"
         help
-            Plaintext MQTT broker URI for Phase 1 pipeline validation
-            against a throwaway mosquitto broker running on the Mac. The
-            default is this machine's current LAN IP (DHCP-assigned, may
-            change -- update here if it does). Will move to mqtts:// with
-            mutual TLS once the Pi/broker side of the project exists.
+            MQTT broker URI. The broker is mosquitto on Pi2, with mutual
+            TLS on port 8883 (Phase 4). The router reserves 10.0.0.65 for
+            Pi2. The broker certificate holds this IP address, so the TLS
+            host name check fails for a different address. If the address
+            changes, make a new server certificate with pki/make-certs.sh.
 
 endmenu

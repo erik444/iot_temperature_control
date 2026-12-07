@@ -14,7 +14,18 @@
 #include <stdio.h>
 
 #define MQTT_LINK_TOPIC "esp32-sensor-node/sensor"
-#define MQTT_LINK_QOS 0 /* fire-and-forget -- fine for this plaintext pipeline-validation phase */
+#define MQTT_LINK_QOS 0 /* fire-and-forget: a lost reading is replaced one second later */
+
+/*
+ * TLS files, embedded by EMBED_TXTFILES in main/CMakeLists.txt.
+ * The build adds a null terminator, so the client finds the length itself.
+ *   ca.crt:                the project CA. The client uses it to check the broker certificate.
+ *   esp32-sensor-node.crt: the client certificate. Its CN is the MQTT user name on the broker.
+ *   esp32-sensor-node.key: the private key of the client certificate.
+ */
+extern const char ca_crt_start[] asm("_binary_ca_crt_start");
+extern const char client_crt_start[] asm("_binary_esp32_sensor_node_crt_start");
+extern const char client_key_start[] asm("_binary_esp32_sensor_node_key_start");
 
 static const char *TAG = "mqtt_link";
 static esp_mqtt_client_handle_t s_mqtt_client;
@@ -24,8 +35,15 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
 
 static void start_mqtt_client(void)
 {
+    /* Mutual TLS: the client checks the broker certificate against the
+       project CA, and the broker checks the client certificate. The broker
+       certificate has the broker IP address as a subjectAltName, so the
+       host name check passes for an mqtts://<ip>:8883 URL. */
     esp_mqtt_client_config_t mqtt_cfg = {
         .broker.address.uri = CONFIG_MQTT_BROKER_URL,
+        .broker.verification.certificate = ca_crt_start,
+        .credentials.authentication.certificate = client_crt_start,
+        .credentials.authentication.key = client_key_start,
     };
     s_mqtt_client = esp_mqtt_client_init(&mqtt_cfg);
     esp_mqtt_client_register_event(s_mqtt_client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);

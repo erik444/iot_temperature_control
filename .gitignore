@@ -11,9 +11,8 @@ esp32-sensor-node/sdkconfig
 esp32-sensor-node/sdkconfig.old
 esp32-sensor-node/managed_components/
 
-# Phase 4 keys and certificates
+# Phase 4 private keys and CA work files. Public certificates (*.crt) are committed.
 *.key
 *.pem
-*.crt
 *.csr
 *.srl

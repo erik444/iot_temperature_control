@@ -301,6 +301,16 @@ if ! grep -q 'pi-sensor-publisher' conf/local.conf 2>/dev/null; then
     echo 'IMAGE_INSTALL:append = " pi-sensor-publisher"' >> conf/local.conf
 fi
 
+# Step 4l: install the chrony time client (Phase 4, 2026-12-07).
+# Pi2 has no real-time clock. Without a time client, the clock starts in
+# the past at each boot. TLS checks the dates of each certificate, so the
+# broker rejects valid client certificates. The recipe is in meta-networking.
+# Its init script starts chronyd at S20, before mosquitto (S30).
+# chronyc is a separate package. It gives "chronyc tracking" for checks.
+if ! grep -q ' chrony ' conf/local.conf 2>/dev/null; then
+    echo 'IMAGE_INSTALL:append = " chrony chronyc "' >> conf/local.conf
+fi
+
 # Step 5: build. This is a multi-hour, multi-GB first build (fetches +
 # compiles the entire base Linux userspace from source) -- run it in the
 # background, not inline in a foreground session.

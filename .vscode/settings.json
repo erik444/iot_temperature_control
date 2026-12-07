@@ -1,0 +1,20 @@
+{
+  "files.exclude": {
+    "pi-yocto/build": true,
+    "pi-yocto/images": true,
+    "esp32-sensor-node/build": true,
+    "esp32-sensor-node/managed_components": true,
+    "**/.DS_Store": true
+  },
+  "files.watcherExclude": {
+    "pi-yocto/build/**": true,
+    "pi-yocto/images/**": true,
+    "esp32-sensor-node/build/**": true
+  },
+  "search.exclude": {
+    "pi-yocto/build": true,
+    "pi-yocto/images": true,
+    "esp32-sensor-node/build": true
+  },
+  "cmake.sourceDirectory": "/Users/eriksasse/Documents/MyLearningProjects/home-iot-yocto/esp32-sensor-node"
+}
