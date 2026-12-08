@@ -1,0 +1,57 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          home-iot-web
+# Required-Start:    $network mosquitto
+# Required-Stop:     $network
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Web dashboard for the home-iot sensors
+### END INIT INFO
+
+# The backend runs as user homeiot, not root. It listens on port 8080.
+# nftables redirects port 80 from the LAN to 8080, because a program that
+# is not root cannot listen on a port below 1024.
+
+NAME=home-iot-web
+USER=homeiot
+APPDIR=/usr/lib/home-iot-web
+RUNDIR=/var/run/$NAME
+PIDFILE=$RUNDIR/$NAME.pid
+PYTHON=/usr/bin/python3
+
+# Settings for config.py. The backend logs to syslog (/var/log/messages).
+export HOME_IOT_DB=/var/lib/home-iot-web/readings.db
+export HOME_IOT_SYSLOG=1
+
+test -x "$PYTHON" || exit 0
+test -f "$APPDIR/app.py" || exit 0
+
+case "$1" in
+  start)
+    echo -n "Starting $NAME: "
+    # /var/run is in RAM, so make the PID folder at each start.
+    mkdir -p "$RUNDIR"
+    chown "$USER:$USER" "$RUNDIR"
+    # serve.py listens on port 8080 for IPv4 and IPv6 (one dual-stack socket).
+    start-stop-daemon -S -b -m -p "$PIDFILE" -c "$USER" -x "$PYTHON" -- \
+        "$APPDIR/serve.py"
+    echo "done"
+    ;;
+  stop)
+    echo -n "Stopping $NAME: "
+    start-stop-daemon -K -p "$PIDFILE"
+    rm -f "$PIDFILE"
+    echo "done"
+    ;;
+  restart)
+    $0 stop
+    sleep 2
+    $0 start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+
+exit 0

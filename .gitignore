@@ -16,3 +16,14 @@ esp32-sensor-node/managed_components/
 *.pem
 *.csr
 *.srl
+
+# Web app (Phase 5): local environments, build output, and the copy for the Yocto layer.
+webapp/backend/venv/
+webapp/backend/*.db
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+webapp/frontend/node_modules/
+webapp/frontend/dist/
+pi-yocto/meta-home-iot/recipes-apps/home-iot-web/files/app/

@@ -319,6 +319,33 @@ if ! grep -q 'pi-firewall' conf/local.conf 2>/dev/null; then
     echo 'IMAGE_INSTALL:append = " pi-firewall"' >> conf/local.conf
 fi
 
+# Step 4n: install the web dashboard and mDNS (Phase 5, 2026-12-07).
+# The recipe is meta-home-iot/recipes-apps/home-iot-web/. Its files/app/
+# folder is a copy that webapp/sync-to-layer.sh makes on the Mac, because
+# this container cannot see webapp/. Stop here if the copy is missing.
+APP_COPY="$LAYERS_DIR/meta-home-iot/recipes-apps/home-iot-web/files/app/app.py"
+if [ ! -f "$APP_COPY" ]; then
+    echo "error: $APP_COPY is missing. Run 'bash webapp/sync-to-layer.sh' on the Mac first." >&2
+    exit 1
+fi
+# avahi-daemon publishes the name raspberrypi2.local on the LAN (mDNS).
+# avahi without D-Bus: the image does not need the D-Bus daemon for this.
+# The root partition was 40 MB with 13 MB free. Python, the web app and the
+# database need space, so add 1 GiB (the value is in KiB).
+if ! grep -q 'home-iot-web' conf/local.conf 2>/dev/null; then
+    echo 'IMAGE_INSTALL:append = " home-iot-web avahi-daemon"' >> conf/local.conf
+    echo 'PACKAGECONFIG:pn-avahi = ""' >> conf/local.conf
+    echo 'IMAGE_ROOTFS_EXTRA_SPACE = "1048576"' >> conf/local.conf
+fi
+# avahi needs glib. With "ptest" in DISTRO_FEATURES, bitbake also builds the
+# dependencies of glib's test package (python3-dbusmock -> pygobject -> cairo),
+# even though the image does not install them. cairo then fails its QA check
+# "invalid PACKAGECONFIG(s): egl", because this build removes opengl.
+# Remove only that option. Removing "ptest" would rebuild every recipe.
+if ! grep -q 'PACKAGECONFIG:remove:pn-cairo' conf/local.conf 2>/dev/null; then
+    echo 'PACKAGECONFIG:remove:pn-cairo = "egl"' >> conf/local.conf
+fi
+
 # Step 5: build. This is a multi-hour, multi-GB first build (fetches +
 # compiles the entire base Linux userspace from source) -- run it in the
 # background, not inline in a foreground session.

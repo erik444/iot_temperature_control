@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Chart and page colors as roles. Values from the dataviz reference palette,
+   validated: slots 1-2 pass all checks in light and dark mode. Orange is
+   below 3:1 on white, so the chart has direct labels and a table view. */
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4;
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e6e6e3;
+  --axis: #b9b9b5;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --status-good: #008a17;
+  --status-warning: #b36b00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #2a2a2a;
+    --axis: #4a4a4a;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --status-good: #0aac23;
+    --status-warning: #d28e05;
+  }
+}
+body {
+  background: var(--surface-0);
+  color: var(--text-primary);
+}

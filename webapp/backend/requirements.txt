@@ -1,0 +1,8 @@
+# Pinned to the versions in the Yocto wrynose layers (meta-python, oe-core),
+# so tests on the Mac use the same libraries as Pi2.
+starlette==1.0.0
+uvicorn==0.44.0
+websockets==16.0
+paho-mqtt==2.1.0
+anyio==4.13.0
+h11==0.16.0
