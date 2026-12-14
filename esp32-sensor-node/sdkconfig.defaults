@@ -2,3 +2,7 @@ CONFIG_BLINK_LED_STRIP=y
 # Confirmed empirically: this board's onboard WS2812 LED is on GPIO48
 # (v1.0 pinout, despite the board being sold/assumed as v1.1 which uses GPIO38)
 CONFIG_BLINK_GPIO=48
+
+# Phase 6 (2026-12-14): the event loop task runs our WiFi event handlers.
+# With the default 2304 bytes, only 592 bytes stayed free. 3072 gives more margin.
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=3072

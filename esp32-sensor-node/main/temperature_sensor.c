@@ -6,6 +6,7 @@
 #include "i2c_driver.h"
 #include "perf.h"
 #include "sensor_state.h"
+#include <inttypes.h>
 #include <math.h>
 #include <stdbool.h>
 
@@ -63,6 +64,7 @@
 
 static const char *TAG = "temperature_sensor";
 static i2c_driver_t *s_dev;
+static perf_stats_t s_read_stats = {.name = "i2c_burst_read"};
 static bool s_has_humidity; /* true only if the chip found is a BME280, not a BMP280 */
 
 /* Bosch calibration ("trim") values, read once at init and used by the
@@ -238,7 +240,10 @@ void temperature_sensor_handler(void)
     perf_timer_t read_timer;
     perf_timer_start(&read_timer);
     err = i2c_driver_read_reg(s_dev, BME280_REG_PRESS_MSB, raw, burst_len);
-    ESP_LOGI(TAG, "I2C burst read took %lld us", perf_timer_elapsed_us(&read_timer));
+    perf_sample_t read_sample = perf_timer_stop(&read_timer);
+    ESP_LOGI(TAG, "I2C burst read took %lld us, %" PRIu32 " cycles%s", read_sample.us, read_sample.cycles,
+             read_sample.cycles_valid ? "" : " (core changed)");
+    perf_stats_add(&s_read_stats, &read_sample);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "Failed to read measurement burst: %s", esp_err_to_name(err));
         return;

@@ -33,7 +33,12 @@
 #define PI_SENSOR_CTRL_MEAS_FORCED_T1X 0x21
 #define PI_SENSOR_STATUS_MEASURING_BIT 0x08
 #define PI_SENSOR_MEASURE_POLL_RETRIES 20
-#define PI_SENSOR_MEASURE_POLL_DELAY_MS 10
+/* Wait between two status polls. A x1 temperature conversion takes at most
+ * 6.4 ms (BMP280 datasheet). msleep(10) slept 12-16.6 ms on this kernel,
+ * because msleep rounds up to timer ticks (Phase 6 ftrace measurement).
+ * usleep_range() uses a high-resolution timer. */
+#define PI_SENSOR_MEASURE_POLL_DELAY_MIN_US 7000
+#define PI_SENSOR_MEASURE_POLL_DELAY_MAX_US 8000
 
 struct pi_sensor_data {
 	struct i2c_client *client;
@@ -116,7 +121,8 @@ static int pi_sensor_measure(struct pi_sensor_data *data, s32 *out_temp_centideg
 			return ret;
 		if (!(ret & PI_SENSOR_STATUS_MEASURING_BIT))
 			break;
-		msleep(PI_SENSOR_MEASURE_POLL_DELAY_MS);
+		usleep_range(PI_SENSOR_MEASURE_POLL_DELAY_MIN_US,
+			     PI_SENSOR_MEASURE_POLL_DELAY_MAX_US);
 	}
 	if (retry == PI_SENSOR_MEASURE_POLL_RETRIES)
 		return -ETIMEDOUT;

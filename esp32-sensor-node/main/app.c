@@ -7,6 +7,7 @@
 #include "fan_tach_state.h"
 #include "mqtt_link.h"
 #include "output_task.h"
+#include "perf.h"
 #include "sensor_state.h"
 #include "sensor_task.h"
 #include "speed_dial.h"
@@ -19,6 +20,7 @@ void app_run(void)
        fixed name per component slot (e.g. status_led_init), so swapping the
        physical part behind a slot never requires changing this file — only
        replacing that component's own .c/.h pair. */
+    perf_log_reset_reason();
     sensor_state_init();
     fan_control_state_init();
     fan_tach_state_init();

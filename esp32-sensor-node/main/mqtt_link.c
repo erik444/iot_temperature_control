@@ -9,6 +9,7 @@
 #include "perf.h"
 #include "sdkconfig.h"
 #include "sensor_state.h"
+#include <inttypes.h>
 #include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -30,6 +31,7 @@ extern const char client_key_start[] asm("_binary_esp32_sensor_node_key_start");
 static const char *TAG = "mqtt_link";
 static esp_mqtt_client_handle_t s_mqtt_client;
 static bool s_mqtt_connected;
+static perf_stats_t s_publish_stats = {.name = "mqtt_publish"};
 
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data);
 
@@ -152,7 +154,10 @@ void mqtt_link_handler(void)
     perf_timer_t publish_timer;
     perf_timer_start(&publish_timer);
     int msg_id = esp_mqtt_client_publish(s_mqtt_client, MQTT_LINK_TOPIC, payload, len, MQTT_LINK_QOS, 0);
-    ESP_LOGI(TAG, "MQTT publish call took %lld us", perf_timer_elapsed_us(&publish_timer));
+    perf_sample_t publish_sample = perf_timer_stop(&publish_timer);
+    ESP_LOGI(TAG, "MQTT publish call took %lld us, %" PRIu32 " cycles%s", publish_sample.us, publish_sample.cycles,
+             publish_sample.cycles_valid ? "" : " (core changed)");
+    perf_stats_add(&s_publish_stats, &publish_sample);
     if (msg_id < 0) {
         ESP_LOGW(TAG, "Publish failed");
         return;

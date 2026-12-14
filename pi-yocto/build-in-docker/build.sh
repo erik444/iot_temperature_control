@@ -346,6 +346,13 @@ if ! grep -q 'PACKAGECONFIG:remove:pn-cairo' conf/local.conf 2>/dev/null; then
     echo 'PACKAGECONFIG:remove:pn-cairo = "egl"' >> conf/local.conf
 fi
 
+# Step 4o: Phase 6 (performance and footprint, 2026-12-14).
+# dropbear recommends xauth for X11 forwarding. This image has no X11, but
+# xauth pulls in libx11 and 5 other X libraries (about 1.2 MB).
+if ! grep -q 'BAD_RECOMMENDATIONS += "xauth"' conf/local.conf 2>/dev/null; then
+    echo 'BAD_RECOMMENDATIONS += "xauth"' >> conf/local.conf
+fi
+
 # Step 5: build. This is a multi-hour, multi-GB first build (fetches +
 # compiles the entire base Linux userspace from source) -- run it in the
 # background, not inline in a foreground session.

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="Claude">
   <diagram id="arch" name="Firmware architecture">
-    <mxGraphModel dx="1480" dy="1100" grid="1" gridSize="12" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1150" math="0" shadow="0" background="#eef1ef">
+    <mxGraphModel dx="1480" dy="1100" grid="1" gridSize="12" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1000" math="0" shadow="0" background="#eef1ef">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -11,7 +11,7 @@
         <mxCell id="lane_sensor" value="sensor_task · 1 Hz loop" style="swimlane;startSize=44;html=1;fontFamily=Menlo;fontStyle=1;fontSize=13;rounded=1;arcSize=4;fillColor=#e3ecf7;strokeColor=#2f5f9e;fontColor=#1d3f6e;strokeWidth=1.6;swimlaneFillColor=none;collapsible=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="118" width="440" height="186" as="geometry" />
         </mxCell>
-        <mxCell id="lane_output" value="output_task" style="swimlane;startSize=44;html=1;fontFamily=Menlo;fontStyle=1;fontSize=13;rounded=1;arcSize=4;fillColor=#e3ecf7;strokeColor=#2f5f9e;fontColor=#1d3f6e;strokeWidth=1.6;swimlaneFillColor=none;collapsible=0;" vertex="1" parent="1">
+        <mxCell id="lane_output" value="output_task · 1 Hz loop" style="swimlane;startSize=44;html=1;fontFamily=Menlo;fontStyle=1;fontSize=13;rounded=1;arcSize=4;fillColor=#e3ecf7;strokeColor=#2f5f9e;fontColor=#1d3f6e;strokeWidth=1.6;swimlaneFillColor=none;collapsible=0;" vertex="1" parent="1">
           <mxGeometry x="520" y="118" width="440" height="186" as="geometry" />
         </mxCell>
         <mxCell id="lane_comm" value="communication_task · 1 Hz loop" style="swimlane;startSize=44;html=1;fontFamily=Menlo;fontStyle=1;fontSize=13;rounded=1;arcSize=4;fillColor=#e3ecf7;strokeColor=#2f5f9e;fontColor=#1d3f6e;strokeWidth=1.6;swimlaneFillColor=none;collapsible=0;" vertex="1" parent="1">
@@ -32,16 +32,16 @@
         <mxCell id="fan_tach" value="&lt;b style=&quot;font-size:12px&quot;&gt;fan_tach&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;.c/h&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;reads fan RPM&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;GPIO5, PCNT&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#ffffff;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="lane_sensor">
           <mxGeometry x="150" y="72" width="140" height="94" as="geometry" />
         </mxCell>
-        <mxCell id="temperature_sensor" value="&lt;b style=&quot;font-size:12px&quot;&gt;temperature_&lt;br&gt;sensor .c/h&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;reads BME/BMP280&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;(timed via perf.c)&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#ffffff;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="lane_sensor">
+        <mxCell id="temperature_sensor" value="&lt;b style=&quot;font-size:12px&quot;&gt;temperature_&lt;br&gt;sensor .c/h&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;BME280 / BMP280&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;I2C 0x76 or 0x77&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;(timed via perf.c)&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#ffffff;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="lane_sensor">
           <mxGeometry x="300" y="72" width="140" height="94" as="geometry" />
         </mxCell>
         <mxCell id="status_led" value="&lt;b style=&quot;font-size:12px&quot;&gt;status_led&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;.c/h&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;drives onboard RGB LED&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;GPIO48, WS2812&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#ffffff;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="lane_output">
           <mxGeometry x="0" y="72" width="210" height="94" as="geometry" />
         </mxCell>
-        <mxCell id="cooling_fan" value="&lt;b style=&quot;font-size:12px&quot;&gt;cooling_fan&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;.c/h&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;sets requested fan duty&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#ffffff;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="lane_output">
+        <mxCell id="cooling_fan" value="&lt;b style=&quot;font-size:12px&quot;&gt;cooling_fan&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;.c/h&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;sets requested fan duty&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;25 kHz, 20 % idle until set&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#ffffff;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="lane_output">
           <mxGeometry x="230" y="72" width="210" height="94" as="geometry" />
         </mxCell>
-        <mxCell id="mqtt_link" value="&lt;b style=&quot;font-size:12px&quot;&gt;mqtt_link .c/h&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;owns WiFi station + publishes sensor_state as JSON&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;(timed via perf.c)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;→ WiFi → Pi2 mosquitto, topic esp32-sensor-node/sensor, :1883&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#ffffff;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="lane_comm">
+        <mxCell id="mqtt_link" value="&lt;b style=&quot;font-size:12px&quot;&gt;mqtt_link .c/h&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;owns WiFi station + publishes sensor_state as JSON&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;topic esp32-sensor-node/sensor, QoS 0&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;publish call avg ~3.2 ms (2.7–4.2), timed via perf.c&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#ffffff;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="lane_comm">
           <mxGeometry x="0" y="72" width="440" height="94" as="geometry" />
         </mxCell>
         <mxCell id="fan_control_state" value="&lt;b style=&quot;font-size:12px&quot;&gt;fan_control_state&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;requested duty % (mutex)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;written 1×, read 1×&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#fdf0dc;strokeColor=#b4760f;fontColor=#7a4e08;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="1">
@@ -76,21 +76,24 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="r2" value="reads (mqtt_link)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#b4760f;fontColor=#b4760f;strokeWidth=1.5;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sensor_state" target="mqtt_link">
-          <mxGeometry relative="1" as="geometry">
+          <mxGeometry relative="1" as="geometry" x="-0.6">
             <Array as="points">
               <mxPoint x="970" y="397" />
               <mxPoint x="970" y="237" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="i2c_driver" value="&lt;b style=&quot;font-size:12px&quot;&gt;i2c_driver .c/h&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;generic, handle-based, bus mutex&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;GPIO8 SDA / GPIO9 SCL&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#e0f3ee;strokeColor=#157a63;fontColor=#0c5747;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="i2c_driver" value="&lt;b style=&quot;font-size:12px&quot;&gt;i2c_driver .c/h&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;generic, handle-based, bus mutex&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;GPIO8 SDA / GPIO9 SCL, 100 kHz&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#e0f3ee;strokeColor=#157a63;fontColor=#0c5747;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="330" y="520" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="led_strip" value="&lt;b style=&quot;font-size:12px&quot;&gt;led_strip&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;managed component ^3.0.0&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;RMT backend&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#e0f3ee;strokeColor=#157a63;fontColor=#0c5747;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="545" y="520" width="190" height="70" as="geometry" />
         </mxCell>
         <mxCell id="pwm_output" value="&lt;b style=&quot;font-size:12px&quot;&gt;pwm_output .c/h&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;generic, handle-based, LEDC&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;GPIO4 → 4-pin fan&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#e0f3ee;strokeColor=#157a63;fontColor=#0c5747;strokeWidth=1.6;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="755" y="520" width="200" height="70" as="geometry" />
         </mxCell>
         <mxCell id="u1" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#157a63;fontColor=#157a63;strokeWidth=1.5;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;exitX=0.29;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="temperature_sensor" target="i2c_driver">
-          <mxGeometry relative="1" as="geometry">
+          <mxGeometry relative="1" as="geometry" x="0.6">
             <Array as="points">
               <mxPoint x="380" y="500" />
               <mxPoint x="430" y="500" />
@@ -98,55 +101,97 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="u2" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#157a63;fontColor=#157a63;strokeWidth=1.5;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cooling_fan" target="pwm_output">
+          <mxGeometry relative="1" as="geometry" x="0.75" />
+        </mxCell>
+        <mxCell id="u3" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#157a63;fontColor=#157a63;strokeWidth=1.5;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;exitX=0.1;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="status_led" target="led_strip">
+          <mxGeometry relative="1" as="geometry" x="0.6">
+            <Array as="points">
+              <mxPoint x="541" y="500" />
+              <mxPoint x="640" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="perf" value="&lt;b style=&quot;font-size:12px&quot;&gt;perf.c/h&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;µs (esp_timer) + CPU cycles of the core&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;min/avg/max per 60 samples; called inline&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;logs heap, stacks, reset reason&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=none;strokeColor=#5b6b7c;fontColor=#5b6b7c;strokeWidth=1.6;verticalAlign=middle;dashed=1;dashPattern=4 3;" vertex="1" parent="1">
+          <mxGeometry x="40" y="520" width="280" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#5b6b7c;fontColor=#5b6b7c;strokeWidth=1.2;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;dashed=1;dashPattern=3 3;exitX=0.74;exitY=0;exitDx=0;exitDy=0;entryX=0.85;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="perf" target="temperature_sensor">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="296" />
+              <mxPoint x="459" y="296" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#5b6b7c;fontColor=#5b6b7c;strokeWidth=1.2;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;dashed=1;dashPattern=3 3;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.477;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="perf" target="mqtt_link">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="175" y="615" />
+              <mxPoint x="1210" y="615" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="certs" value="&lt;b style=&quot;font-size:12px&quot;&gt;certs/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9.5px;color:#5b6b7c&quot;&gt;ca.crt&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:9.5px;color:#5b6b7c&quot;&gt;esp32-sensor-node.crt&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:9.5px;color:#5b6b7c&quot;&gt;esp32-sensor-node.key&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:9.5px;color:#5b6b7c&quot;&gt;made by pki/make-certs.sh&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#f4f6f8;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="990" y="362" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="broker" value="&lt;b style=&quot;font-size:12px&quot;&gt;Pi2 mosquitto&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9.5px;color:#5b6b7c&quot;&gt;10.0.0.65:8883, mutual TLS&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:9.5px;color:#5b6b7c&quot;&gt;client cert CN =&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:9.5px;color:#5b6b7c&quot;&gt;MQTT user esp32-sensor-node&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:9.5px;color:#5b6b7c&quot;&gt;outside this firmware&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=#f4f6f8;strokeColor=#35414f;fontColor=#1b2430;strokeWidth=1.6;verticalAlign=middle;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1230" y="362" width="210" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="embedded at build" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#35414f;fontColor=#35414f;strokeWidth=1.5;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.2045;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="certs" target="mqtt_link">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="perf" vertex="1" parent="1" value="&lt;b style=&quot;font-size:12px&quot;&gt;perf.c/h&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;generic esp_timer wrapper — no state of its own&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#5b6b7c&quot;&gt;called inline, not shown as a data-flow arrow&lt;/span&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Menlo;fillColor=none;strokeColor=#5b6b7c;fontColor=#5b6b7c;dashed=1;dashPattern=4 3;strokeWidth=1.4;">
-          <mxGeometry x="590" y="666" width="300" height="64" as="geometry" />
-        </mxCell>
-        <mxCell id="p1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#5b6b7c;fontColor=#5b6b7c;strokeWidth=1.2;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;dashed=1;dashPattern=3 3;edgeStyle=none;exitX=0.3;exitY=0;exitDx=0;exitDy=0;entryX=0.85;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="perf" target="temperature_sensor">
+        <mxCell id="b1" value="mqtts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#35414f;fontColor=#35414f;strokeWidth=1.5;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;exitX=0.7636;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="mqtt_link" target="broker">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="p2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#5b6b7c;fontColor=#5b6b7c;strokeWidth=1.2;fontFamily=Menlo;fontSize=10;labelBackgroundColor=#eef1ef;dashed=1;dashPattern=3 3;edgeStyle=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.6;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="perf" target="mqtt_link">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="titleblock" vertex="1" parent="1" value="&lt;b&gt;esp32-sensor-node/main — 14 component pairs&lt;/b&gt;&lt;br&gt;home-iot-yocto · Phase 1 complete, verified on real hardware&lt;br&gt;as of 2026-11-12" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Menlo;fontSize=10;fillColor=#ffffff;strokeColor=#d7dde0;fontColor=#5b6b7c;align=left;spacingLeft=10;">
-          <mxGeometry x="1060" y="672" width="380" height="58" as="geometry" />
+        <mxCell id="titleblock" vertex="1" parent="1" value="&lt;b&gt;esp32-sensor-node/main — 16 .c/.h pairs + main.c&lt;/b&gt;&lt;br&gt;home-iot-yocto · Phase 6 (performance) measured on real hardware&lt;br&gt;as of 2026-12-14" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Menlo;fontSize=10;fillColor=#ffffff;strokeColor=#d7dde0;fontColor=#5b6b7c;align=left;spacingLeft=10;">
+          <mxGeometry x="1000" y="520" width="440" height="70" as="geometry" />
         </mxCell>
         <mxCell id="legend_title" value="&lt;b&gt;LEGEND&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#1b2430;fontSize=12;fontColor=#5b6b7c;fontFamily=Menlo;" vertex="1" parent="1">
-          <mxGeometry x="40" y="770" width="300" height="20" as="geometry" />
+          <mxGeometry x="40" y="660" width="300" height="20" as="geometry" />
         </mxCell>
         <mxCell id="lg_sw_entry" value="" vertex="1" parent="1" style="rounded=1;arcSize=20;fillColor=#efe8fb;strokeColor=#6a3fb0;strokeWidth=1.5;">
-          <mxGeometry x="40" y="799" width="14" height="14" as="geometry" />
+          <mxGeometry x="40" y="689" width="14" height="14" as="geometry" />
         </mxCell>
         <mxCell id="lg_tx_entry" value="Entry point — runs once at boot" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#1b2430;" vertex="1" parent="1">
-          <mxGeometry x="62" y="796" width="600" height="20" as="geometry" />
+          <mxGeometry x="62" y="686" width="600" height="20" as="geometry" />
         </mxCell>
         <mxCell id="lg_sw_task" value="" vertex="1" parent="1" style="rounded=1;arcSize=20;fillColor=#e3ecf7;strokeColor=#2f5f9e;strokeWidth=1.5;">
-          <mxGeometry x="40" y="823" width="14" height="14" as="geometry" />
+          <mxGeometry x="40" y="713" width="14" height="14" as="geometry" />
         </mxCell>
         <mxCell id="lg_tx_task" value="FreeRTOS task — a concurrent loop" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#1b2430;" vertex="1" parent="1">
-          <mxGeometry x="62" y="820" width="600" height="20" as="geometry" />
+          <mxGeometry x="62" y="710" width="600" height="20" as="geometry" />
         </mxCell>
         <mxCell id="lg_sw_comp" value="" vertex="1" parent="1" style="rounded=1;arcSize=20;fillColor=#ffffff;strokeColor=#35414f;strokeWidth=1.5;">
-          <mxGeometry x="40" y="847" width="14" height="14" as="geometry" />
+          <mxGeometry x="40" y="737" width="14" height="14" as="geometry" />
         </mxCell>
         <mxCell id="lg_tx_comp" value="Component — one physical part or one responsibility" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#1b2430;" vertex="1" parent="1">
-          <mxGeometry x="62" y="844" width="600" height="20" as="geometry" />
+          <mxGeometry x="62" y="734" width="600" height="20" as="geometry" />
         </mxCell>
         <mxCell id="lg_sw_state" value="" vertex="1" parent="1" style="rounded=1;arcSize=20;fillColor=#fdf0dc;strokeColor=#b4760f;strokeWidth=1.5;">
-          <mxGeometry x="40" y="871" width="14" height="14" as="geometry" />
+          <mxGeometry x="40" y="761" width="14" height="14" as="geometry" />
         </mxCell>
         <mxCell id="lg_tx_state" value="Shared state — mutex-protected, crosses task boundaries" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#1b2430;" vertex="1" parent="1">
-          <mxGeometry x="62" y="868" width="600" height="20" as="geometry" />
+          <mxGeometry x="62" y="758" width="600" height="20" as="geometry" />
         </mxCell>
         <mxCell id="lg_sw_driver" value="" vertex="1" parent="1" style="rounded=1;arcSize=20;fillColor=#e0f3ee;strokeColor=#157a63;strokeWidth=1.5;">
-          <mxGeometry x="40" y="895" width="14" height="14" as="geometry" />
+          <mxGeometry x="40" y="785" width="14" height="14" as="geometry" />
         </mxCell>
-        <mxCell id="lg_tx_driver" value="Generic driver — reusable, knows nothing about the physical part above it" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#1b2430;" vertex="1" parent="1">
-          <mxGeometry x="62" y="892" width="600" height="20" as="geometry" />
+        <mxCell id="lg_tx_driver" value="Driver — reusable, knows nothing about the physical part above it" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#1b2430;" vertex="1" parent="1">
+          <mxGeometry x="62" y="782" width="600" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="notes" value="&lt;b&gt;WHY IT'S SHAPED THIS WAY&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Every component exposes a fixed-name *_init() / *_handler() pair&lt;/b&gt;, regardless of which physical part sits behind it. Swapping the BMP280 for a different sensor means replacing temperature_sensor.c/h alone — sensor_task.c, sensor_state.c/h, and mqtt_link.c never change.&lt;br&gt;&lt;br&gt;&lt;b&gt;Shared state, not queues, connects tasks that need the current value.&lt;/b&gt; cooling_fan and mqtt_link care about the latest reading, so a mutex-protected &quot;last value wins&quot; store is the right primitive. fan_tach_state has no reader yet — reserved for a future MQTT telemetry field.&lt;br&gt;&lt;br&gt;&lt;b&gt;The driver layer is the actual hardware-independence boundary.&lt;/b&gt; i2c_driver.c/h and pwm_output.c/h know nothing about sensors or fans. temperature_sensor.c and cooling_fan.c vanish on a hardware swap, but the bus/peripheral access below them survives." vertex="1" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;fillColor=#ffffff;strokeColor=#d7dde0;fontColor=#1b2430;align=left;verticalAlign=top;spacing=12;">
-          <mxGeometry x="700" y="770" width="740" height="200" as="geometry" />
+        <mxCell id="lg_sw_util" value="" vertex="1" parent="1" style="rounded=1;arcSize=20;fillColor=none;strokeColor=#5b6b7c;strokeWidth=1.5;dashed=1;dashPattern=4 3;">
+          <mxGeometry x="40" y="809" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_tx_util" value="Utility — no state, called inline" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#1b2430;" vertex="1" parent="1">
+          <mxGeometry x="62" y="806" width="600" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_sw_ext" value="" vertex="1" parent="1" style="rounded=1;arcSize=20;fillColor=#f4f6f8;strokeColor=#35414f;strokeWidth=1.5;dashed=1;dashPattern=6 3;">
+          <mxGeometry x="40" y="833" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="lg_tx_ext" value="Outside the firmware code — files or other devices" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#1b2430;" vertex="1" parent="1">
+          <mxGeometry x="62" y="830" width="600" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="notes" value="&lt;b&gt;WHY IT'S SHAPED THIS WAY&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Every component exposes a fixed-name *_init() / *_handler() pair&lt;/b&gt;, regardless of which physical part sits behind it. Swapping the BMP280 for a different sensor means replacing temperature_sensor.c/h alone — sensor_task.c, sensor_state.c/h, and mqtt_link.c never change.&lt;br&gt;&lt;br&gt;&lt;b&gt;Shared state, not queues, connects tasks that need the current value.&lt;/b&gt; cooling_fan and mqtt_link care about the latest reading, so a mutex-protected &quot;last value wins&quot; store is the right primitive. fan_tach_state has no reader yet — reserved for a future MQTT telemetry field.&lt;br&gt;&lt;br&gt;&lt;b&gt;The driver layer is the actual hardware-independence boundary.&lt;/b&gt; i2c_driver.c/h and pwm_output.c/h know nothing about sensors or fans. temperature_sensor.c and cooling_fan.c vanish on a hardware swap, but the bus/peripheral access below them survives.&lt;br&gt;&lt;br&gt;&lt;b&gt;The broker link uses mutual TLS.&lt;/b&gt; mqtt_link checks the broker certificate against the project CA. The broker checks the client certificate, and its CN is the MQTT user name. The broker certificate holds the IP address 10.0.0.65, so the router reserves that address for Pi2. The build embeds the three TLS files in the firmware image. Git does not keep the private key: run pki/make-certs.sh before the first build of a fresh clone." vertex="1" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;fillColor=#ffffff;strokeColor=#d7dde0;fontColor=#1b2430;align=left;verticalAlign=top;spacing=12;">
+          <mxGeometry x="700" y="660" width="740" height="270" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
