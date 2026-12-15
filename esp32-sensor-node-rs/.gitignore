@@ -1,5 +1,6 @@
 /.vscode
 /.embuild
 /target
-# Test build of the calculation crate on the Mac
+# Test build of the calculation crate on the Mac. The firmware Cargo.lock pins its versions.
 /bmp280-calc/target
+/bmp280-calc/Cargo.lock
