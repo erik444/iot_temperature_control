@@ -44,8 +44,10 @@ fn main() -> anyhow::Result<()> {
     )
     .inspect_err(|e| log::error!("Fan init failed: {e}"))?;
 
-    fan.set_speed(20)
-        .inspect_err(|e| log::error!("Fan set speed failed: {e}"))?;
+    // Idle speed, as in the C firmware. The pwm-calc tests check the range and the rounding.
+    fan.set_percent(20.0)
+        .inspect_err(|e| log::error!("Fan speed not set: {e}"))?;
+    log::info!("Fan ready at {:.1} %", fan.percent());
 
     // The loop runs each 500 ms. The LED changes each time.
     // The sensor reads each second time, so once per second, as in the C firmware.
