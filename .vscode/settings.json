@@ -4,17 +4,41 @@
     "pi-yocto/images": true,
     "esp32-sensor-node/build": true,
     "esp32-sensor-node/managed_components": true,
+    "esp32-sensor-node-rs/target": true,
+    "esp32-sensor-node-rs/.embuild": true,
     "**/.DS_Store": true
   },
   "files.watcherExclude": {
     "pi-yocto/build/**": true,
     "pi-yocto/images/**": true,
-    "esp32-sensor-node/build/**": true
+    "esp32-sensor-node/build/**": true,
+    "esp32-sensor-node-rs/target/**": true,
+    "esp32-sensor-node-rs/.embuild/**": true
   },
   "search.exclude": {
     "pi-yocto/build": true,
     "pi-yocto/images": true,
-    "esp32-sensor-node/build": true
+    "esp32-sensor-node/build": true,
+    "esp32-sensor-node-rs/target": true,
+    "esp32-sensor-node-rs/.embuild": true
   },
-  "cmake.sourceDirectory": "/Users/eriksasse/Documents/MyLearningProjects/home-iot-yocto/esp32-sensor-node"
+  "cmake.sourceDirectory": "/Users/eriksasse/Documents/MyLearningProjects/home-iot-yocto/esp32-sensor-node",
+
+  // Rust firmware (Phase 7, esp32-sensor-node-rs). The two variables come from ~/export-esp.sh
+  // (written by `espup install`). rust-analyzer runs `cargo check`, and build.rs (embuild) needs
+  // the Xtensa GCC on PATH and libclang for the ESP-IDF bindings.
+  // cargo check inherits the server variables below. Do not use rust-analyzer.cargo.extraEnv:
+  // the server does not expand ${env:PATH} there, and then git is not on PATH.
+  // After `espup install` or `espup update`, compare the version folders with ~/export-esp.sh.
+  "rust-analyzer.server.extraEnv": {
+    "LIBCLANG_PATH": "/Users/eriksasse/.rustup/toolchains/esp/xtensa-esp32-elf-clang/esp-22.1.4_20260825/esp-clang/lib",
+    "PATH": "/Users/eriksasse/.rustup/toolchains/esp/xtensa-esp-elf/esp-16.1.0_20260609/xtensa-esp-elf/bin:${env:PATH}"
+  },
+  // Check only the firmware binary. The ESP32 target has no test harness.
+  "rust-analyzer.check.allTargets": false,
+  // The same variables in the VS Code terminal: `cargo run --release` works without `. ~/export-esp.sh`.
+  "terminal.integrated.env.osx": {
+    "LIBCLANG_PATH": "/Users/eriksasse/.rustup/toolchains/esp/xtensa-esp32-elf-clang/esp-22.1.4_20260825/esp-clang/lib",
+    "PATH": "/Users/eriksasse/.rustup/toolchains/esp/xtensa-esp-elf/esp-16.1.0_20260609/xtensa-esp-elf/bin:${env:PATH}"
+  }
 }
