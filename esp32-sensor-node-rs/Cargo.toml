@@ -19,7 +19,8 @@ opt-level = "z"
 
 [dependencies]
 log = "0.4"
-esp-idf-svc = { version = "0.54", features = ["critical-section", "embassy-time-driver", "embassy-sync"] }
+esp-idf-svc = { version = "0.54", features = ["critical-section"] }
+anyhow = "1.0.105"
 
 [build-dependencies]
 embuild = "0.33.7"

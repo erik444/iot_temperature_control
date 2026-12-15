@@ -1,13 +1,14 @@
 use esp_idf_svc::hal::peripherals::Peripherals;
-use esp_idf_svc::sys::EspError;
 use std::thread::sleep;
 use std::time::Duration;
 
 use crate::status_led::StatusLed;
+use crate::temperature_sensor::TemperatureSensor;
 
 mod status_led; // loads src/status_led.rs
+mod temperature_sensor; // loads src/temperature_sensor.rs
 
-fn main() -> Result<(), EspError> {
+fn main() -> anyhow::Result<()> {
     // It is necessary to call this function once. Otherwise, some patches to the runtime
     // implemented by esp-idf-sys might not link properly. See https://github.com/esp-rs/esp-idf-template/issues/71
     esp_idf_svc::sys::link_patches();
@@ -20,6 +21,20 @@ fn main() -> Result<(), EspError> {
 
     let mut led = StatusLed::new(peripherals.pins.gpio48)
         .inspect_err(|e| log::error!("Status LED init failed: {e}"))?;
+
+    // The sensor uses I2C0 with SDA on GPIO8 and SCL on GPIO9, as in the C firmware.
+    let sensor = TemperatureSensor::new(
+        peripherals.i2c0,
+        peripherals.pins.gpio8,
+        peripherals.pins.gpio9,
+    )
+    .inspect_err(|e| log::error!("Temperature sensor init failed: {e}"))?;
+    log::info!(
+        "Sensor ready: {:?} at 0x{:02X}",
+        sensor.chip(),
+        sensor.addr()
+    );
+
     loop {
         led.toggle()?;
         sleep(Duration::from_millis(500));
