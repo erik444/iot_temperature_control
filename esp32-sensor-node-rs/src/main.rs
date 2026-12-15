@@ -2,9 +2,11 @@ use esp_idf_svc::hal::peripherals::Peripherals;
 use std::thread::sleep;
 use std::time::Duration;
 
+use crate::fan::Fan;
 use crate::status_led::StatusLed;
 use crate::temperature_sensor::TemperatureSensor;
 
+mod fan; // loads src/fan.rs
 mod status_led; // loads src/status_led.rs
 mod temperature_sensor; // loads src/temperature_sensor.rs
 
@@ -34,6 +36,16 @@ fn main() -> anyhow::Result<()> {
         sensor.chip(),
         sensor.addr()
     );
+
+    let mut fan = Fan::new(
+        peripherals.ledc.timer0,
+        peripherals.ledc.channel0,
+        peripherals.pins.gpio4,
+    )
+    .inspect_err(|e| log::error!("Fan init failed: {e}"))?;
+
+    fan.set_speed(20)
+        .inspect_err(|e| log::error!("Fan set speed failed: {e}"))?;
 
     // The loop runs each 500 ms. The LED changes each time.
     // The sensor reads each second time, so once per second, as in the C firmware.

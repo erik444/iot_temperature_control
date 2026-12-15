@@ -1,0 +1,63 @@
+//! Cooling fan: PWM output on one GPIO, driven by the LEDC peripheral.
+//! The settings are the same as in the C firmware: 25 kHz, 10-bit duty.
+
+use esp_idf_svc::hal::gpio::OutputPin;
+use esp_idf_svc::hal::ledc::config::TimerConfig;
+use esp_idf_svc::hal::ledc::{
+    LedcChannel, LedcDriver, LedcTimer, LedcTimerDriver, LowSpeed, Resolution,
+};
+use esp_idf_svc::hal::units::FromValueType;
+use esp_idf_svc::sys::EspError;
+
+// 25 kHz is the standard PWM frequency for PC fans (Intel specification).
+const PWM_FREQUENCY_HZ: u32 = 25_000;
+// The resolution sets the maximum duty: 10 bit gives 1024 in esp-idf-hal.
+const PWM_RESOLUTION: Resolution = Resolution::Bits10;
+
+pub struct Fan<'d> {
+    // Rust drops the fields in this order: first the channel, then the timer.
+    pwm: LedcDriver<'d>,
+    // The timer must live as long as the channel. The driver resets the timer when it is dropped.
+    _timer: LedcTimerDriver<'d, LowSpeed>,
+}
+
+impl<'d> Fan<'d> {
+    /// Like pwm_output_init(): configure the timer and the channel, and connect the pin.
+    pub fn new(
+        timer: impl LedcTimer<SpeedMode = LowSpeed> + 'd,
+        channel: impl LedcChannel<SpeedMode = LowSpeed> + 'd,
+        pin: impl OutputPin + 'd,
+    ) -> Result<Self, EspError> {
+        let timer_config = TimerConfig {
+            resolution: PWM_RESOLUTION,
+            frequency: PWM_FREQUENCY_HZ.Hz(),
+        };
+        let timer_driver = LedcTimerDriver::new(timer, &timer_config)?;
+
+        let channel_driver = LedcDriver::new(channel, &timer_driver, pin)?;
+
+        log::info!(
+            "Fan PWM ready: {PWM_FREQUENCY_HZ} Hz, max duty {}",
+            channel_driver.get_max_duty()
+        );
+
+        Ok(Fan {
+            pwm: channel_driver,
+            _timer: timer_driver,
+        })
+    }
+
+    /// Set the fan speed in percent (0 to 100).
+    /// Values above 100 become 100. A fan at full speed is safe.
+    pub fn set_speed(&mut self, speed_percent: u8) -> Result<(), EspError> {
+        let percent = speed_percent.min(100);
+        // The driver knows the maximum duty. So the calculation stays correct for each resolution.
+        let max = self.pwm.get_max_duty();
+        // Add half of the divisor to round, as the C firmware does with + 0.5f. 20 % gives 205.
+        let duty = (u32::from(percent) * max + 50) / 100;
+        self.pwm.set_duty(duty)?;
+
+        log::info!("Fan duty {duty}/{max} ({percent} %)");
+        Ok(())
+    }
+}
