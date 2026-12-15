@@ -1,5 +1,5 @@
 //! Temperature sensor: BME280 or BMP280 over I2C.
-//! Step 4a: find the sensor and read its chip ID.
+//! The module finds the sensor, reads its calibration, and (from step 4c) measures the temperature.
 
 use std::fmt;
 
@@ -16,6 +16,10 @@ const ADDR_HIGH: u8 = 0x77;
 const REG_CHIP_ID: u8 = 0xD0;
 const BME280_CHIP_ID: u8 = 0x60;
 const BMP280_CHIP_ID: u8 = 0x58;
+const BME280_REG_CALIB_T: u8 = 0x88; // 6 bytes: dig_T1..dig_T3
+                                     // BME280 only (humidity). The BMP280 on this board does not have these registers.
+                                     // const BME280_REG_CALIB_H1: u8 = 0xA1; // 1 byte: dig_H1
+                                     // const BME280_REG_CALIB_H2_H6: u8 = 0xE1; // 7 bytes: dig_H2..dig_H6
 
 const I2C_TIMEOUT_MS: u64 = 1000;
 
@@ -55,12 +59,42 @@ impl fmt::Display for SensorError {
 /// Marks SensorError as an error type. anyhow needs this trait.
 impl std::error::Error for SensorError {}
 
+/// Factory calibration of the temperature sensor (Bosch datasheet names).
+// Step 4d reads the fields in the Bosch formula. Remove the allow attribute then.
+#[allow(dead_code)]
+#[derive(Debug)]
+struct Calibration {
+    dig_t1: u16,
+    dig_t2: i16,
+    dig_t3: i16,
+}
+
+impl Calibration {
+    /// Read dig_T1..dig_T3 from the sensor at `addr`.
+    fn read(i2c: &mut I2cDriver, addr: u8) -> Result<Self, SensorError> {
+        let mut buf = [0u8; 6];
+        let timeout = TickType::new_millis(I2C_TIMEOUT_MS).into();
+
+        i2c.write_read(addr, &[BME280_REG_CALIB_T], &mut buf, timeout)?;
+
+        // The sensor stores each value little-endian: low byte first.
+        Ok(Calibration {
+            dig_t1: u16::from_le_bytes([buf[0], buf[1]]),
+            dig_t2: i16::from_le_bytes([buf[2], buf[3]]),
+            dig_t3: i16::from_le_bytes([buf[4], buf[5]]),
+        })
+    }
+}
+
 pub struct TemperatureSensor<'d> {
-    // Step 4b reads the calibration data with this driver. Remove the allow attribute then.
+    // Step 4c reads the measurement with this driver. Remove the allow attribute then.
     #[allow(dead_code)]
     i2c: I2cDriver<'d>,
     addr: u8,
     chip: Chip,
+    // Step 4d uses the calibration in the Bosch formula. Remove the allow attribute then.
+    #[allow(dead_code)]
+    calibration: Calibration,
 }
 
 impl<'d> TemperatureSensor<'d> {
@@ -73,13 +107,25 @@ impl<'d> TemperatureSensor<'d> {
         let config = I2cConfig::new().baudrate(100.kHz().into());
         let mut i2c = I2cDriver::new(i2c, sda, scl, &config)?;
 
+        let mut found: Option<(u8, Chip)> = None;
         for addr in [ADDR_LOW, ADDR_HIGH] {
             if let Some(chip) = probe(&mut i2c, addr) {
                 log::info!("{chip:?} found at address 0x{addr:02X}");
-                return Ok(TemperatureSensor { i2c, addr, chip });
+                found = Some((addr, chip));
+                break;
             }
         }
-        Err(SensorError::NotFound)
+        let (addr, chip) = found.ok_or(SensorError::NotFound)?;
+
+        let calibration = Calibration::read(&mut i2c, addr)?;
+        log::info!("{calibration:?}");
+
+        Ok(TemperatureSensor {
+            i2c,
+            addr,
+            chip,
+            calibration,
+        })
     }
 
     /// The type of sensor that `new` found.

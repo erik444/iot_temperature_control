@@ -36,6 +36,14 @@
   },
   // Check only the firmware binary. The ESP32 target has no test harness.
   "rust-analyzer.check.allTargets": false,
+  // Run clippy for the editor check, so clippy warnings show in the editor.
+  // Clippy does not link. Use `cargo build --release` to find link errors.
+  "rust-analyzer.check.command": "clippy",
+  // Format each Rust file with rustfmt when you save it.
+  "[rust]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "rust-lang.rust-analyzer"
+  },
   // The same variables in the VS Code terminal: `cargo run --release` works without `. ~/export-esp.sh`.
   "terminal.integrated.env.osx": {
     "LIBCLANG_PATH": "/Users/eriksasse/.rustup/toolchains/esp/xtensa-esp32-elf-clang/esp-22.1.4_20260825/esp-clang/lib",
