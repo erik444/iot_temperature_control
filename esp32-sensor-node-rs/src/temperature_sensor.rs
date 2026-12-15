@@ -1,8 +1,12 @@
 //! Temperature sensor: BME280 or BMP280 over I2C.
-//! The module finds the sensor, reads its calibration, and (from step 4c) measures the temperature.
+//! The module finds the sensor, reads its calibration, and measures the temperature.
+//! The crate `bmp280_calc` does the calculation. This module does only the I2C transfers.
 
 use std::fmt;
+use std::thread::sleep;
+use std::time::Duration;
 
+use bmp280_calc::{raw_temperature, Calibration};
 use esp_idf_svc::hal::delay::TickType;
 use esp_idf_svc::hal::gpio::{InputPin, OutputPin};
 use esp_idf_svc::hal::i2c::{I2c, I2cConfig, I2cDriver};
@@ -13,14 +17,30 @@ use esp_idf_svc::sys::EspError;
 const ADDR_LOW: u8 = 0x76;
 const ADDR_HIGH: u8 = 0x77;
 
-const REG_CHIP_ID: u8 = 0xD0;
+// Chip IDs in register REG_CHIP_ID.
 const BME280_CHIP_ID: u8 = 0x60;
 const BMP280_CHIP_ID: u8 = 0x58;
-const BME280_REG_CALIB_T: u8 = 0x88; // 6 bytes: dig_T1..dig_T3
-                                     // BME280 only (humidity). The BMP280 on this board does not have these registers.
-                                     // const BME280_REG_CALIB_H1: u8 = 0xA1; // 1 byte: dig_H1
-                                     // const BME280_REG_CALIB_H2_H6: u8 = 0xE1; // 7 bytes: dig_H2..dig_H6
 
+// Registers. The BME280 has more registers for humidity. The BMP280 on this board does not.
+const REG_CALIB_T: u8 = 0x88; // 6 bytes: dig_T1..dig_T3
+const REG_CHIP_ID: u8 = 0xD0;
+const REG_RESET: u8 = 0xE0;
+const REG_STATUS: u8 = 0xF3;
+const REG_CTRL_MEAS: u8 = 0xF4;
+const REG_PRESS_MSB: u8 = 0xF7; // 6 bytes: pressure (3), then temperature (3)
+
+// Register values.
+const RESET_CMD: u8 = 0xB6;
+// Temperature oversampling x1 (bits 7-5), pressure oversampling x1 (bits 4-2), forced mode (bits 1-0).
+// The result is 0x25, the same value as in the C firmware.
+const CTRL_MEAS_FORCED_X1: u8 = (0b001 << 5) | (0b001 << 2) | 0b01;
+// Bit 3 of REG_STATUS is 1 while a measurement runs.
+const STATUS_MEASURING: u8 = 0x08;
+
+// Timing. The datasheet gives 2 ms after a reset, and at most 6.4 ms for one measurement at x1.
+const RESET_DELAY_MS: u64 = 10;
+const POLL_ATTEMPTS: u32 = 10;
+const POLL_DELAY_MS: u64 = 10;
 const I2C_TIMEOUT_MS: u64 = 1000;
 
 /// The type of sensor on the bus. Only the BME280 measures humidity.
@@ -37,6 +57,8 @@ pub enum SensorError {
     I2c(EspError),
     /// No BME280 or BMP280 answered at 0x76 or 0x77.
     NotFound,
+    /// The measurement did not end in POLL_ATTEMPTS * POLL_DELAY_MS.
+    Timeout,
 }
 
 /// The `?` operator uses this conversion: it changes an EspError into a SensorError.
@@ -52,6 +74,7 @@ impl fmt::Display for SensorError {
         match self {
             SensorError::I2c(e) => write!(f, "I2C error: {e}"),
             SensorError::NotFound => write!(f, "no BME280 or BMP280 at 0x76 or 0x77"),
+            SensorError::Timeout => write!(f, "the measurement did not end in time"),
         }
     }
 }
@@ -59,46 +82,16 @@ impl fmt::Display for SensorError {
 /// Marks SensorError as an error type. anyhow needs this trait.
 impl std::error::Error for SensorError {}
 
-/// Factory calibration of the temperature sensor (Bosch datasheet names).
-// Step 4d reads the fields in the Bosch formula. Remove the allow attribute then.
-#[allow(dead_code)]
-#[derive(Debug)]
-struct Calibration {
-    dig_t1: u16,
-    dig_t2: i16,
-    dig_t3: i16,
-}
-
-impl Calibration {
-    /// Read dig_T1..dig_T3 from the sensor at `addr`.
-    fn read(i2c: &mut I2cDriver, addr: u8) -> Result<Self, SensorError> {
-        let mut buf = [0u8; 6];
-        let timeout = TickType::new_millis(I2C_TIMEOUT_MS).into();
-
-        i2c.write_read(addr, &[BME280_REG_CALIB_T], &mut buf, timeout)?;
-
-        // The sensor stores each value little-endian: low byte first.
-        Ok(Calibration {
-            dig_t1: u16::from_le_bytes([buf[0], buf[1]]),
-            dig_t2: i16::from_le_bytes([buf[2], buf[3]]),
-            dig_t3: i16::from_le_bytes([buf[4], buf[5]]),
-        })
-    }
-}
-
 pub struct TemperatureSensor<'d> {
-    // Step 4c reads the measurement with this driver. Remove the allow attribute then.
-    #[allow(dead_code)]
     i2c: I2cDriver<'d>,
     addr: u8,
     chip: Chip,
-    // Step 4d uses the calibration in the Bosch formula. Remove the allow attribute then.
-    #[allow(dead_code)]
     calibration: Calibration,
 }
 
 impl<'d> TemperatureSensor<'d> {
-    /// Like temperature_sensor_init(): start the I2C bus at 100 kHz and find the sensor.
+    /// Like temperature_sensor_init(): start the I2C bus at 100 kHz, find the sensor,
+    /// reset it, and read its calibration.
     pub fn new(
         i2c: impl I2c + 'd,
         sda: impl InputPin + OutputPin + 'd,
@@ -117,15 +110,23 @@ impl<'d> TemperatureSensor<'d> {
         }
         let (addr, chip) = found.ok_or(SensorError::NotFound)?;
 
-        let calibration = Calibration::read(&mut i2c, addr)?;
-        log::info!("{calibration:?}");
-
-        Ok(TemperatureSensor {
+        // From here on, the sensor exists. Make the struct and use its methods.
+        // The calibration is a placeholder until read_calibration() replaces it.
+        let mut sensor = TemperatureSensor {
             i2c,
             addr,
             chip,
-            calibration,
-        })
+            calibration: Calibration::from_bytes(&[0; 6]),
+        };
+
+        // Soft reset: the sensor starts from a known state, as in the C firmware.
+        sensor.write_reg(REG_RESET, RESET_CMD)?;
+        sleep(Duration::from_millis(RESET_DELAY_MS));
+
+        sensor.calibration = sensor.read_calibration()?;
+        log::info!("{:?}", sensor.calibration);
+
+        Ok(sensor)
     }
 
     /// The type of sensor that `new` found.
@@ -138,11 +139,60 @@ impl<'d> TemperatureSensor<'d> {
         self.addr
     }
 
-    /// Step 4c and 4d: start a measurement and calculate the temperature in °C.
-    #[allow(dead_code)]
+    /// Like temperature_sensor_handler(): start one measurement in forced mode,
+    /// wait until it ends, read the raw value, and calculate the temperature in °C.
     pub fn read_temperature(&mut self) -> Result<f64, SensorError> {
-        todo!("step 4c")
+        // Forced mode: the sensor makes one measurement and then goes back to sleep mode.
+        self.write_reg(REG_CTRL_MEAS, CTRL_MEAS_FORCED_X1)?;
+        self.wait_for_measurement()?;
+
+        // One burst read for pressure and temperature, so both come from the same measurement.
+        let mut buf = [0u8; 6];
+        self.read_reg(REG_PRESS_MSB, &mut buf)?;
+
+        // Bytes 3..6 are the temperature: 0xFA (MSB), 0xFB (LSB), 0xFC (XLSB).
+        let adc_t = raw_temperature(&[buf[3], buf[4], buf[5]]);
+        log::debug!("Raw temperature: {adc_t}");
+
+        Ok(self.calibration.compensate_temperature(adc_t))
     }
+
+    /// Read the 6 calibration bytes and convert them.
+    fn read_calibration(&mut self) -> Result<Calibration, SensorError> {
+        let mut buf = [0u8; 6];
+        self.read_reg(REG_CALIB_T, &mut buf)?;
+        Ok(Calibration::from_bytes(&buf))
+    }
+
+    /// Read the status register until the measuring bit is 0.
+    fn wait_for_measurement(&mut self) -> Result<(), SensorError> {
+        for _ in 0..POLL_ATTEMPTS {
+            let mut status = [0u8; 1];
+            self.read_reg(REG_STATUS, &mut status)?;
+            if (status[0] & STATUS_MEASURING) == 0 {
+                return Ok(());
+            }
+            sleep(Duration::from_millis(POLL_DELAY_MS));
+        }
+        Err(SensorError::Timeout)
+    }
+
+    /// Read `buf.len()` bytes, starting at register `reg`.
+    fn read_reg(&mut self, reg: u8, buf: &mut [u8]) -> Result<(), SensorError> {
+        self.i2c.write_read(self.addr, &[reg], buf, i2c_timeout())?;
+        Ok(())
+    }
+
+    /// Write one byte to register `reg`.
+    fn write_reg(&mut self, reg: u8, value: u8) -> Result<(), SensorError> {
+        self.i2c.write(self.addr, &[reg, value], i2c_timeout())?;
+        Ok(())
+    }
+}
+
+/// The I2C timeout in FreeRTOS ticks.
+fn i2c_timeout() -> u32 {
+    TickType::new_millis(I2C_TIMEOUT_MS).into()
 }
 
 /// Read the chip ID at `addr`.
@@ -150,9 +200,8 @@ impl<'d> TemperatureSensor<'d> {
 /// Returns None if no device answers, or if the chip ID is different.
 fn probe(i2c: &mut I2cDriver, addr: u8) -> Option<Chip> {
     let mut buf = [0u8; 1];
-    let timeout = TickType::new_millis(I2C_TIMEOUT_MS).into();
 
-    if let Err(e) = i2c.write_read(addr, &[REG_CHIP_ID], &mut buf, timeout) {
+    if let Err(e) = i2c.write_read(addr, &[REG_CHIP_ID], &mut buf, i2c_timeout()) {
         log::debug!("No answer at 0x{addr:02X}: {e}");
         return None;
     }

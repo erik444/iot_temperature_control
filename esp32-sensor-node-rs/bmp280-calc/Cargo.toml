@@ -1,0 +1,7 @@
+[package]
+name = "bmp280-calc"
+version = "0.1.0"
+edition = "2021"
+description = "BMP280 and BME280 temperature calculation, without hardware access"
+
+[dependencies]

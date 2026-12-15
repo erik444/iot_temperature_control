@@ -21,6 +21,8 @@ opt-level = "z"
 log = "0.4"
 esp-idf-svc = { version = "0.54", features = ["critical-section"] }
 anyhow = "1.0.105"
+# Temperature calculation without hardware access. Its tests run on the Mac.
+bmp280-calc = { path = "bmp280-calc" }
 
 [build-dependencies]
 embuild = "0.33.7"

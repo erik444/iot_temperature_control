@@ -1,3 +1,5 @@
 /.vscode
 /.embuild
 /target
+# Test build of the calculation crate on the Mac
+/bmp280-calc/target

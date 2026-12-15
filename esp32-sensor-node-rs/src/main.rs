@@ -23,7 +23,7 @@ fn main() -> anyhow::Result<()> {
         .inspect_err(|e| log::error!("Status LED init failed: {e}"))?;
 
     // The sensor uses I2C0 with SDA on GPIO8 and SCL on GPIO9, as in the C firmware.
-    let sensor = TemperatureSensor::new(
+    let mut sensor = TemperatureSensor::new(
         peripherals.i2c0,
         peripherals.pins.gpio8,
         peripherals.pins.gpio9,
@@ -35,8 +35,21 @@ fn main() -> anyhow::Result<()> {
         sensor.addr()
     );
 
+    // The loop runs each 500 ms. The LED changes each time.
+    // The sensor reads each second time, so once per second, as in the C firmware.
+    let mut tick: u32 = 0;
     loop {
         led.toggle()?;
+
+        if tick % 2 == 0 {
+            // A failed reading must not stop the firmware. So no `?` here: log the error and go on.
+            match sensor.read_temperature() {
+                Ok(t) => log::info!("Temperature: {t:.2} C"),
+                Err(e) => log::warn!("Temperature reading failed: {e}"),
+            }
+        }
+
+        tick = tick.wrapping_add(1);
         sleep(Duration::from_millis(500));
     }
 }
