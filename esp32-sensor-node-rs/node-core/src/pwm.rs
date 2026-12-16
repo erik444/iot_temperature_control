@@ -1,14 +1,6 @@
 //! PWM duty calculation in percent.
 //!
-//! This crate does not access hardware. It only calculates.
-//! The tests run on the Mac, not on the ESP32. Run them from the repository root:
-//!
-//! ```text
-//! cargo +stable test --manifest-path esp32-sensor-node-rs/pwm-calc/Cargo.toml
-//! ```
-
-// The crate uses no part of `std`. The test harness needs `std`, so the attribute applies only outside tests.
-#![cfg_attr(not(test), no_std)]
+//! This module does not access hardware. It only calculates.
 
 /// Convert a percent value (0 to 100) into a duty value (0 to `max_duty`).
 /// Returns None if `percent` is not in 0..=100. NaN is also not in the range.

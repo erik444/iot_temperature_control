@@ -21,10 +21,9 @@ opt-level = "z"
 log = "0.4"
 esp-idf-svc = { version = "0.54", features = ["critical-section"] }
 anyhow = "1.0.105"
-# Temperature calculation without hardware access. Its tests run on the Mac.
-bmp280-calc = { path = "bmp280-calc" }
-# Cooling fan logic over the embedded-hal PWM trait. Its tests run on the Mac.
-cooling-fan = { path = "cooling-fan" }
+# Logic without hardware access: temperature calculation, PWM calculation, cooling fan.
+# Its tests run on the Mac.
+node-core = { path = "node-core" }
 
 [build-dependencies]
 embuild = "0.33.7"

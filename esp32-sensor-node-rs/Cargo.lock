@@ -89,10 +89,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
-name = "bmp280-calc"
-version = "0.1.0"
-
-[[package]]
 name = "bstr"
 version = "1.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -246,14 +242,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-xid",
-]
-
-[[package]]
-name = "cooling-fan"
-version = "0.1.0"
-dependencies = [
- "embedded-hal 1.0.0",
- "pwm-calc",
 ]
 
 [[package]]
@@ -611,11 +599,10 @@ name = "esp32-sensor-node-rs"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bmp280-calc",
- "cooling-fan",
  "embuild",
  "esp-idf-svc",
  "log",
+ "node-core",
 ]
 
 [[package]]
@@ -954,6 +941,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "node-core"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal 1.0.0",
+]
+
+[[package]]
 name = "nom"
 version = "7.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1042,10 +1036,6 @@ checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
 ]
-
-[[package]]
-name = "pwm-calc"
-version = "0.1.0"
 
 [[package]]
 name = "quote"

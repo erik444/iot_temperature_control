@@ -1,15 +1,9 @@
 //! Cooling fan logic. It uses only the embedded-hal PWM trait `SetDutyCycle`,
-//! so it builds and tests on the Mac without hardware. Run the tests from the repository root:
-//!
-//! ```text
-//! cargo +stable test --manifest-path esp32-sensor-node-rs/cooling-fan/Cargo.toml
-//! ```
-
-// The crate uses no part of `std`. The test harness needs `std`, so the attribute applies only outside tests.
-#![cfg_attr(not(test), no_std)]
+//! so it builds and tests on the Mac without hardware.
 
 use embedded_hal::pwm::SetDutyCycle;
-use pwm_calc::{duty_to_percent, percent_to_duty};
+// `crate::` starts at lib.rs of this crate. pwm is a module in the same crate, not a dependency.
+use crate::pwm::{duty_to_percent, percent_to_duty};
 
 /// The errors of the cooling fan.
 /// `E` is the error type of the PWM driver: `PwmError` on the ESP32, `ErrorKind` in the tests.

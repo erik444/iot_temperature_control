@@ -1,7 +1,0 @@
-[package]
-name = "pwm-calc"
-version = "0.1.0"
-edition = "2021"
-description = "PWM duty calculation in percent, without hardware access"
-
-[dependencies]

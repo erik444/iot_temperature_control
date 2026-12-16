@@ -1,12 +1,12 @@
 //! Temperature sensor: BME280 or BMP280 over I2C.
 //! The module finds the sensor, reads its calibration, and measures the temperature.
-//! The crate `bmp280_calc` does the calculation. This module does only the I2C transfers.
+//! The module `node_core::bmp280` does the calculation. This module does only the I2C transfers.
 
 use std::fmt;
 use std::thread::sleep;
 use std::time::Duration;
 
-use bmp280_calc::{raw_temperature, Calibration};
+use node_core::bmp280::{raw_temperature, Calibration};
 use esp_idf_svc::hal::delay::TickType;
 use esp_idf_svc::hal::gpio::{InputPin, OutputPin};
 use esp_idf_svc::hal::i2c::{I2c, I2cConfig, I2cDriver};

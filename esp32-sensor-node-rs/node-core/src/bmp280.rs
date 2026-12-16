@@ -1,19 +1,7 @@
 //! Temperature calculation for the Bosch BMP280 and BME280 sensors.
 //!
-//! This crate does not access hardware. It only converts bytes and calculates.
-//! The firmware reads the bytes over I2C and gives them to this crate.
-//! The tests run on the Mac, not on the ESP32. Run them from the repository root:
-//!
-//! ```text
-//! cargo +stable test --manifest-path esp32-sensor-node-rs/bmp280-calc/Cargo.toml
-//! ```
-//!
-//! Run the command from the repository root, not from `esp32-sensor-node-rs/`.
-//! In `esp32-sensor-node-rs/`, the `.cargo/config.toml` file sets the ESP32 target.
-
-// The crate uses no part of `std`, so it also works in `no_std` firmware.
-// The test harness needs `std`, so the attribute applies only outside tests.
-#![cfg_attr(not(test), no_std)]
+//! This module does not access hardware. It only converts bytes and calculates.
+//! The firmware reads the bytes over I2C and gives them to this module.
 
 /// Factory calibration of the temperature sensor. The names are from the Bosch datasheet.
 #[derive(Debug, Clone, Copy, PartialEq)]

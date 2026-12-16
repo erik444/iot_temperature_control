@@ -1,0 +1,9 @@
+[package]
+name = "node-core"
+version = "0.1.0"
+edition = "2024"
+description = "Sensor node logic without hardware access: calculations, the fan and the traits. The tests run on the Mac."
+
+[dependencies]
+# The PWM trait SetDutyCycle. The firmware gives the LEDC driver, the tests give a fake.
+embedded-hal = "1"
