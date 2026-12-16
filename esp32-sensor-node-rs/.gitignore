@@ -6,3 +6,5 @@
 /bmp280-calc/Cargo.lock
 /pwm-calc/target
 /pwm-calc/Cargo.lock
+/cooling-fan/target
+/cooling-fan/Cargo.lock

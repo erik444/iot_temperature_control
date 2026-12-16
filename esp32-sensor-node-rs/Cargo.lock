@@ -249,6 +249,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cooling-fan"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal 1.0.0",
+ "pwm-calc",
+]
+
+[[package]]
 name = "core-foundation-sys"
 version = "0.8.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -604,10 +612,10 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "bmp280-calc",
+ "cooling-fan",
  "embuild",
  "esp-idf-svc",
  "log",
- "pwm-calc",
 ]
 
 [[package]]

@@ -1,3 +1,4 @@
+use cooling_fan::SpeedOutput;
 use esp_idf_svc::hal::peripherals::Peripherals;
 use std::thread::sleep;
 use std::time::Duration;
@@ -44,7 +45,7 @@ fn main() -> anyhow::Result<()> {
     )
     .inspect_err(|e| log::error!("Fan init failed: {e}"))?;
 
-    // Idle speed, as in the C firmware. The pwm-calc tests check the range and the rounding.
+    // Idle speed, as in the C firmware. The pwm-calc and cooling-fan tests check the range, the rounding and the errors.
     fan.set_percent(20.0)
         .inspect_err(|e| log::error!("Fan speed not set: {e}"))?;
     log::info!("Fan ready at {:.1} %", fan.percent());
