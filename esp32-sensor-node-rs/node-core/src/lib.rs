@@ -16,4 +16,6 @@
 
 pub mod bmp280; // src/bmp280.rs: BMP280 and BME280 temperature calculation
 pub mod cooling_fan; // src/cooling_fan.rs: SpeedOutput trait, CoolingFan, FanError
+pub mod dial; // src/dial.rs: raw ADC to percent, average, spread, DialPosition
 pub mod pwm; // src/pwm.rs: percent to duty and duty to percent
+pub mod tach; // src/tach.rs: tachometer pulses to RPM

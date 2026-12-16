@@ -1,7 +1,6 @@
 //! Cooling fan: PWM output on one GPIO, driven by the LEDC peripheral.
 //! The settings are the same as in the C firmware: 25 kHz, 10-bit duty.
 
-use node_core::cooling_fan::{CoolingFan, FanError, SpeedOutput};
 use esp_idf_svc::hal::gpio::OutputPin;
 use esp_idf_svc::hal::ledc::config::TimerConfig;
 use esp_idf_svc::hal::ledc::PwmError; // the error type of LedcDriver (Debug, Copy)
@@ -10,6 +9,7 @@ use esp_idf_svc::hal::ledc::{
 };
 use esp_idf_svc::hal::units::FromValueType;
 use esp_idf_svc::sys::EspError;
+use node_core::cooling_fan::{CoolingFan, FanError, SpeedOutput};
 
 // 25 kHz is the standard PWM frequency for PC fans (Intel specification).
 const PWM_FREQUENCY_HZ: u32 = 25_000;

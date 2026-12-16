@@ -6,12 +6,12 @@ use std::fmt;
 use std::thread::sleep;
 use std::time::Duration;
 
-use node_core::bmp280::{raw_temperature, Calibration};
 use esp_idf_svc::hal::delay::TickType;
 use esp_idf_svc::hal::gpio::{InputPin, OutputPin};
 use esp_idf_svc::hal::i2c::{I2c, I2cConfig, I2cDriver};
 use esp_idf_svc::hal::units::FromValueType;
 use esp_idf_svc::sys::EspError;
+use node_core::bmp280::{raw_temperature, Calibration};
 
 // The sensor address depends on the SDO pin: 0x76 when SDO is low, 0x77 when SDO is high.
 const ADDR_LOW: u8 = 0x76;
