@@ -21,6 +21,10 @@ pub struct StatusLed<'d> {
     transmit_config: TransmitConfig, // Configuration for transmitting data to the LED
 }
 
+// SAFETY: StatusLed is the only owner of the encoder pointer, and the pointer is not tied to a thread.
+// toggle() needs &mut self and waits for the end of the transmission, so only one thread uses it at a time.
+unsafe impl Send for StatusLed<'_> {}
+
 impl<'d> StatusLed<'d> {
     /// Create a new StatusLed instance, initializing the RMT peripheral and setting up the LED colour.
     pub fn new(pin: impl OutputPin + 'd) -> Result<Self, EspError> {
